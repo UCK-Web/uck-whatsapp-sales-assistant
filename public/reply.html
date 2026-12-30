@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>WhatsApp 手机实测 · UCK AI Sales Assistant</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/reply.css">
+  <script src="/reply.js" defer></script>
+</head>
+<body>
+  <header><nav>
+    <div class="brand"><span class="logo">UCK</span>AI Sales Assistant</div>
+    <a href="/">本机模拟测试</a>
+  </nav></header>
+  <main>
+    <div class="intro">
+      <div><h1 id="title">WhatsApp 手机实测</h1>
+        <p id="summary">仅查询 AutoCount 测试账套 TESTING COMPANY 的商品、价格和库存，不开单。</p>
+      </div>
+      <span id="openai" class="badge">检查 OpenAI 配置</span>
+    </div>
+    <section class="bar">
+      <div>
+        <div class="line" role="status"><strong id="tunnel">正在检查本机服务</strong><span id="expiry"></span></div>
+        <p id="connectionHint">正在读取本机 Webhook 设置。</p>
+        <p id="replyHint" hidden></p>
+      </div>
+      <div class="controls">
+        <button id="stop" hidden>停止隧道</button>
+        <button id="start" disabled>启动连接</button>
+      </div>
+    </section>
+    <p id="error" role="alert" hidden></p>
+    <section id="offlineTest" hidden>
+      <div class="line"><h2>自动重连测试</h2><span class="badge" id="checkBadge">尚未测试</span></div>
+      <p class="hint">使用模拟消息 Hello 测试断网和恢复。全部在本机运行，不会向手机发消息、调用 AI 或开单。</p>
+      <ul class="checks">
+        <li>验证回调，拦截签名不符的消息</li>
+        <li>模拟断线，检查恢复后网址和验证字符串是否保持不变</li>
+        <li>重复投递同一条消息，检查是否只模拟回复一次</li>
+      </ul>
+      <div class="testAction">
+        <button type="button" id="runCheck" class="primary">运行本机测试</button>
+        <p id="testResult" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+    <div class="pair" id="liveControls">
+      <section>
+        <div class="line"><h2><span class="num">1</span>连接 Meta</h2><span id="verified" class="badge">待验证</span></div>
+        <p class="hint">在 <a href="https://developers.facebook.com/apps/" rel="noopener noreferrer" target="_blank">Meta 应用面板</a> 选择 UCK AI Sales Assistant，打开 Use cases → Customize → Connect on WhatsApp，找到 Configuration / Webhooks。</p>
+        <label for="url">Callback URL</label>
+        <div class="field"><input id="url" readonly placeholder="等待隧道启动" spellcheck="false"><button id="copyUrl" disabled>复制网址</button></div>
+        <label for="verifyToken">Verify token</label>
+        <div class="field">
+          <input id="verifyToken" type="password" autocomplete="off" readonly placeholder="等待验证字符串">
+          <button id="copyToken" disabled>复制</button>
+        </div>
+        <p id="copied" role="status"></p>
+        <p id="callbackHint"></p>
+        <p>首次设置时，复制上方两项到 Meta，点击 <b>Verify and save</b> 并订阅 <b>messages</b>。如已设置正式回调，请保留原设置，改用测试应用。</p>
+        <p class="warning" id="metaLimit">Meta 测试号最多只能给 5 个已验证的号码发消息。请先在 Meta 的「Step 1. Try it out」中添加并验证收件号码。</p>
+      </section>
+      <section>
+        <div class="line"><h2><span class="num">2</span>设置自动回复</h2><span id="configured" class="badge">未设置</span></div>
+        <form id="config" autocomplete="off">
+          <label for="mode">测试模式</label>
+          <select id="mode" aria-describedby="modeHint metaLimit">
+            <option value="auto" selected>OpenAI · 自动接待</option>
+            <option value="chat">OpenAI · 指定测试号码（1–5 人）</option>
+            <option value="hello">Hello · 一次固定回复</option>
+          </select>
+          <p id="modeHint">自动回复 Meta 转发并通过签名验证的所有私聊文字，无需在本机填写手机号码。</p>
+          <p class="warning" id="aiCost">每次调用 AI 都会使用 OpenAI 额度。即使 Meta 无法送达回复，也可能产生费用。</p>
+          <p class="warning" id="missingKey" hidden>本机尚未配置 OpenAI API Key。请先完成本机配置，或选择 Hello 模式。</p>
+          <fieldset class="numbers" id="numberFields" aria-describedby="numberHint" disabled hidden>
+            <legend>Meta 已验证的手机号码</legend>
+            <p id="numberHint">请填写国家码，例如 +6012XXXXXXX。号码不可重复。</p>
+            <label for="recipient">号码 1 <small>必填</small></label>
+            <input id="recipient" type="tel" inputmode="tel" autocomplete="off" required maxlength="26" placeholder="+60">
+            <div id="extraRecipients">
+              <div><label for="recipient2">号码 2 <small>选填</small></label>
+                <input id="recipient2" type="tel" inputmode="tel" autocomplete="off" maxlength="26" placeholder="+60"></div>
+              <div><label for="recipient3">号码 3 <small>选填</small></label>
+                <input id="recipient3" type="tel" inputmode="tel" autocomplete="off" maxlength="26" placeholder="+60"></div>
+              <div><label for="recipient4">号码 4 <small>选填</small></label>
+                <input id="recipient4" type="tel" inputmode="tel" autocomplete="off" maxlength="26" placeholder="+60"></div>
+              <div><label for="recipient5">号码 5 <small>选填</small></label>
+                <input id="recipient5" type="tel" inputmode="tel" autocomplete="off" maxlength="26" placeholder="+60"></div>
+            </div>
+            <p id="numberError" role="alert" hidden></p>
+          </fieldset>
+          <label for="appSecret">App Secret <small>App settings → Basic</small></label>
+          <input id="appSecret" type="password" autocomplete="new-password" required spellcheck="false" placeholder="粘贴应用密钥">
+          <label for="token">WhatsApp Access Token <small>临时令牌或系统用户令牌</small></label>
+          <input id="token" type="password" autocomplete="new-password" required spellcheck="false" placeholder="粘贴有消息发送权限的有效令牌">
+          <div id="rememberOption" hidden>
+            <label for="rememberMeta">
+              <input id="rememberMeta" type="checkbox" autocomplete="off" aria-describedby="rememberHint" disabled>
+              用当前 Windows 账户加密保存 Meta 凭据
+            </label>
+            <p id="rememberHint">在这台电脑上用同一账户重启后台时，自动恢复接待。暂停连接会删除本机保存的 App Secret 和令牌。保存不会延长令牌有效期。</p>
+          </div>
+          <p class="privacy">凭据仅在本机填写，请勿分享。AI 对话会将消息、相关上下文和查询结果发送给 OpenAI。</p>
+          <p class="privacy" id="resetNotice" hidden>重新启用将清空所有号码的上下文和回复计数。</p>
+          <p id="formError" role="alert" hidden></p>
+          <button class="primary" id="configure" type="submit" disabled>启用自动接待</button>
+          <button class="quiet" id="cancel" type="button" hidden>取消修改</button>
+        </form>
+        <div id="armed" hidden>
+          <div class="line totals"><strong id="phone"></strong><span id="totalReplies"></span></div>
+          <p id="activeMode" class="hint"></p>
+          <p id="waitingFirst" role="status" hidden>等待第一条私聊文字。收到后，这里会显示发件人尾号和回复状态。</p>
+          <ol id="participants" aria-label="各测试手机的回复状态" aria-live="polite"></ol>
+          <p class="privacy">重启后台或重新启用后，所有号码的上下文和回复计数都会清空。手动重新设置时需再填 Meta 凭据。</p>
+          <button id="rearm">重新设置</button>
+        </div>
+      </section>
+    </div>
+    <section class="final" id="liveHelp">
+      <div class="line"><h2><span class="num">3</span>在手机上发消息</h2><span class="badge" role="status" id="state">准备中</span></div>
+      <p class="hint">启用回复后，请用<span id="testSender">在 Meta 已验证的号码</span>向测试号 <b>+1 555 667 8471</b> 发送私聊文字。系统只处理通过签名验证的消息。</p>
+      <div id="helloExample" hidden>
+        <p class="example">发送 <code>Hello</code> 后，预期回复如下。</p>
+        <p class="bubble">Hello! 👋 UCK 已收到你的 WhatsApp 测试消息。</p>
+      </div>
+      <div id="chatExample">
+        <p class="example">先问 <code>目前有卖什么产品</code>，再选一个分类看商品。也可以问 <code>ASUS-T009 UNIT HQ 有多少库存？</code>，再追问 <code>刚才那款的目录单价是多少？</code></p>
+      </div>
+      <p id="next"></p>
+    </section>
+    <footer id="sessionHint">关闭此页不会停止后台服务。</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>WhatsApp 本机测试 · UCK AI Sales Assistant</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/ui.js" defer></script>
+</head>
+<body>
+  <header><nav>
+    <div class="brand"><span class="logo">UCK</span>AI Sales Assistant</div>
+    <span class="online" id="health"><i></i><span id="healthText">检查本机连接</span></span>
+  </nav></header>
+  <main>
+    <div class="intro">
+      <div><h1>WhatsApp 消息测试</h1>
+        <p>消息只在这台电脑上处理，不会发到手机，也不会调用 OpenAI 或 AutoCount。</p>
+      </div>
+      <a href="/reply">打开 WhatsApp 真机回复测试 →</a>
+    </div>
+    <div class="pair">
+      <section class="compose">
+        <h2><span class="num">1</span>模拟客户消息</h2>
+        <form id="form" autocomplete="off">
+          <div class="line"><label for="msg">输入测试文字</label><span id="count">5 / 1000</span></div>
+          <textarea id="msg" name="msg" maxlength="1000" rows="3" spellcheck="false" required>Hello</textarea>
+          <div class="samples" aria-label="试用示例">
+            <button type="button" data-text="Hello">Hello</button>
+            <button type="button" data-text="请问这款电脑还有货吗？">中文询价</button>
+            <button type="button" data-text="Saya nak beli dua unit.">马来文下单</button>
+          </div>
+          <button id="submit" class="primary" type="submit">发送模拟消息
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+          </button>
+        </form>
+      </section>
+      <section class="received">
+        <div class="line"><h2><span class="num">2</span>后端接收结果</h2><button id="clear" class="quiet" disabled>清空</button></div>
+        <div id="output" aria-live="polite">
+          <div id="empty">
+            <span class="inbox"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v12m-5-5 5 5 5-5M9 10H7l-4 10v6a2 2 0 0 0 2 2h22a2 2 0 0 0 2-2v-6l-4-10h-2M3 20h8l2 3h6l2-3h8"/></svg></span>
+            <strong>等待测试消息</strong><p>点击「发送模拟消息」后，在这里核对收到的文字。</p>
+          </div>
+          <div id="result" hidden>
+            <div class="line"><strong id="resultTitle"></strong><time id="time"></time></div>
+            <p id="echo" dir="auto"></p>
+            <div class="line meta"><span>POST /webhook</span><span id="http"></span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <section class="checks">
+      <div class="line"><h2>Webhook 自检</h2><button id="run">运行三项检查</button></div>
+      <div class="cases" aria-live="polite">
+        <div><div class="line"><b>订阅验证</b><span id="verify" class="badge">未运行</span></div><p>原样返回验证字符串</p></div>
+        <div><div class="line"><b>送达回执</b><span id="receipt" class="badge">未运行</span></div><p>回执不会被当作客户消息</p></div>
+        <div><div class="line"><b>无效签名</b><span id="invalid" class="badge">未运行</span></div><p>预期拒绝请求并返回 HTTP 403</p></div>
+      </div>
+    </section>
+    <p id="error" role="alert" hidden></p>
+    <details id="detail" hidden><summary>查看最近一次测试的请求和结果</summary><pre id="raw" dir="ltr"></pre></details>
+    <footer>仅供本机开发测试 · 页面刷新后清除测试记录</footer>
+  </main>
+</body>
+</html>
