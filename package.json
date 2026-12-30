@@ -1,0 +1,11 @@
+{
+  "name": "whatsapp-local",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "openai": "7.82.1"
+  }
+}
